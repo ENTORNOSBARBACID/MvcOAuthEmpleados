@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
 using MvcOAuthEmpleados.Filters;
 using MvcOAuthEmpleados.Models;
 using MvcOAuthEmpleados.Services;
+using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace MvcOAuthEmpleados.Controllers
@@ -13,7 +15,6 @@ namespace MvcOAuthEmpleados.Controllers
         {
             this.service = service;
         }
-        [AuthorizeEmpleados]
         public async Task<IActionResult> Index()
         {
             List<Empleados> emp = await this.service.GetEmpleadosAsync();
@@ -22,17 +23,15 @@ namespace MvcOAuthEmpleados.Controllers
         [AuthorizeEmpleados]
         public async Task<IActionResult> Details(int id)
         {
-            string token = HttpContext.Session.GetString("TOKEN");
-            if(token == null)
-            {
-                ViewData["MENSAJE"] = "Debe hacer login";
-                return View();
-            }
-            else
-            {
-                Empleados emp = await this.service.FindEmpleadosAsync(id, token);
+                Empleados emp = await this.service.FindEmpleadosAsync(id);
                 return View(emp);
-            }
         }
+        [AuthorizeEmpleados]
+        public async Task<IActionResult> VerCompañeros()
+        {
+            List<Empleados> empleado = await this.service.GetEmpleadosDepartamentosAsync();
+            return View(empleado);
+        }
+
     }
 }

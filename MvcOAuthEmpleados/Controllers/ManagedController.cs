@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
+using MvcOAuthEmpleados.Filters;
 using MvcOAuthEmpleados.Models;
 using MvcOAuthEmpleados.Services;
 using System.Security.Claims;
@@ -19,7 +20,7 @@ namespace MvcOAuthEmpleados.Controllers
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> Login(LoginModel login)
+        public async Task<ActionResult> Login(LoginModel login)
         {
             string token = await this.service.GetTokenAsync(login.UserName, login.Password);
             if(token == null)
@@ -35,6 +36,7 @@ namespace MvcOAuthEmpleados.Controllers
                 identity.AddClaim(new Claim(ClaimTypes.Name, login.UserName));
                 //ALMACENAMOS EL PASSWORD DEL USUARIO OMO IDENTIFIER
                 identity.AddClaim(new Claim(ClaimTypes.NameIdentifier, login.Password));
+                identity.AddClaim(new Claim("TOKEN", token));
                 //DAMOS DE ALTA AL USUARIO DURANTE 20 MINUTOS
                 ClaimsPrincipal principal = new ClaimsPrincipal(identity);
                 await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal,
@@ -46,11 +48,17 @@ namespace MvcOAuthEmpleados.Controllers
             }
             return View();
         }
-        public async Task<IActionResult> Logout()
+        public async Task<ActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Index", "Home");
         }
-
+        [AuthorizeEmpleados]
+        public async Task<ActionResult> PerfilEmpleado()
+        {
+            Empleados empleado = await this.service.VerPerfil();
+            return View(empleado);
+        }
+        
     }
 }

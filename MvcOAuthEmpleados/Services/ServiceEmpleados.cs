@@ -10,10 +10,12 @@ namespace MvcOAuthEmpleados.Services
     {
         private string ApiUrl;
         private MediaTypeWithQualityHeaderValue header;
-        public ServiceEmpleados(IConfiguration config)
+        private IHttpContextAccessor context;
+        public ServiceEmpleados(IConfiguration config, IHttpContextAccessor context)
         {
             this.ApiUrl = config.GetValue<string>("ApiUrls:ApiEmpleados");
             this.header = new MediaTypeWithQualityHeaderValue("application/json");
+            this.context = context;
         }
         public async Task<string> GetTokenAsync(string user, string password)
         {
@@ -92,9 +94,24 @@ namespace MvcOAuthEmpleados.Services
             List<Empleados> emp = await this.CallApiAsync<List<Empleados>>(request);
             return emp;
         }
-        public async Task<Empleados> FindEmpleadosAsync(int idEmpleado, string token)
+        public async Task<List<Empleados>> GetEmpleadosDepartamentosAsync()
         {
+            string token = this.context.HttpContext.User.FindFirst(x => x.Type == "TOKEN").Value;
+            string request = "empleados/getcompañeros";
+            List<Empleados> emp = await this.CallApiAsync<List<Empleados>>(request, token);
+            return emp;
+        }
+        public async Task<Empleados> FindEmpleadosAsync(int idEmpleado)
+        {
+            string token = this.context.HttpContext.User.FindFirst(x => x.Type == "TOKEN").Value;
             string request = "empleados/"+idEmpleado;
+            Empleados emp = await this.CallApiAsync<Empleados>(request, token);
+            return emp;
+        }
+        public async Task<Empleados> VerPerfil()
+        {
+            string token = this.context.HttpContext.User.FindFirst(x => x.Type == "TOKEN").Value;
+            string request = "empleados/Perfil";
             Empleados emp = await this.CallApiAsync<Empleados>(request, token);
             return emp;
         }
